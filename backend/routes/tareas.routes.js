@@ -8,8 +8,6 @@
  * - Crear tareas.
  * - Actualizar tareas.
  * - Eliminar tareas.
- * - Aplicar autenticación JWT.
- * - Aplicar autorización por roles.
  * ==========================================================
  */
 
@@ -28,15 +26,6 @@ const {
     "../controllers/tareaController"
 );
 
-const {
-
-    verificarToken,
-    verificarAdmin
-
-} = require(
-    "../middleware/authMiddleware"
-);
-
 /**
  * ----------------------------------------------------------
  * OBTENER TAREAS
@@ -45,7 +34,6 @@ const {
 
 router.get(
     "/",
-    verificarToken,
     obtenerTareas
 );
 
@@ -57,7 +45,6 @@ router.get(
 
 router.post(
     "/",
-    verificarToken,
     crearTarea
 );
 
@@ -69,7 +56,6 @@ router.post(
 
 router.put(
     "/:id",
-    verificarToken,
     actualizarTarea
 );
 
@@ -77,15 +63,10 @@ router.put(
  * ----------------------------------------------------------
  * ELIMINAR TAREA
  * ----------------------------------------------------------
- *
- * SOLO ADMINISTRADOR
- * ----------------------------------------------------------
  */
 
 router.delete(
     "/:id",
-    verificarToken,
-    verificarAdmin,
     eliminarTarea
 );
 
