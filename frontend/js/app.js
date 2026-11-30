@@ -2,13 +2,6 @@
  * ==========================================================
  * SISTEMA DE GESTIÓN DE TAREAS
  * ==========================================================
- *
- * Responsabilidades:
- * - Crear tareas.
- * - Leer tareas.
- * - Actualizar tareas.
- * - Eliminar tareas.
- * ==========================================================
  */
 
 const formulario =
@@ -21,11 +14,57 @@ const contenedorTareas =
         "contenedor-tareas"
     );
 
+const buscador =
+    document.getElementById(
+        "buscador"
+    );
+
+/**
+ * ----------------------------------------------------------
+ * API EXTERNA - CLIMA
+ * ----------------------------------------------------------
+ */
+
+async function cargarClima() {
+
+    const clima =
+        document.getElementById(
+            "clima"
+        );
+
+    try {
+
+        const respuesta =
+            await fetch(
+                "https://api.open-meteo.com/v1/forecast?latitude=21.1743&longitude=-86.8466&current_weather=true"
+            );
+
+        const datos =
+            await respuesta.json();
+
+        clima.innerHTML = `
+            <strong>Temperatura:</strong>
+            ${datos.current_weather.temperature} °C
+            <br>
+            <strong>Velocidad del viento:</strong>
+            ${datos.current_weather.windspeed} km/h
+        `;
+
+    } catch (error) {
+
+        clima.innerHTML =
+            "No fue posible obtener la información climática.";
+
+    }
+
+}
+
 /**
  * ----------------------------------------------------------
  * ACTUALIZAR TAREA
  * ----------------------------------------------------------
  */
+
 async function editarTarea(
     id,
     tituloActual,
@@ -67,11 +106,14 @@ async function editarTarea(
         await fetch(
             `/api/tareas/${id}`,
             {
+
                 method: "PUT",
 
                 headers: {
+
                     "Content-Type":
                         "application/json"
+
                 },
 
                 body: JSON.stringify({
@@ -91,8 +133,6 @@ async function editarTarea(
 
     } catch (error) {
 
-        console.error(error);
-
         alert(
             "Error al actualizar la tarea."
         );
@@ -106,6 +146,7 @@ async function editarTarea(
  * ELIMINAR TAREA
  * ----------------------------------------------------------
  */
+
 async function eliminarTarea(id) {
 
     const confirmar =
@@ -124,15 +165,15 @@ async function eliminarTarea(id) {
         await fetch(
             `/api/tareas/${id}`,
             {
+
                 method: "DELETE"
+
             }
         );
 
         cargarTareas();
 
     } catch (error) {
-
-        console.error(error);
 
         alert(
             "Error al eliminar la tarea."
@@ -147,6 +188,7 @@ async function eliminarTarea(id) {
  * OBTENER TAREAS
  * ----------------------------------------------------------
  */
+
 async function cargarTareas() {
 
     try {
@@ -159,9 +201,26 @@ async function cargarTareas() {
         const tareas =
             await respuesta.json();
 
-        contenedorTareas.innerHTML = "";
+        contenedorTareas.innerHTML =
+            "";
 
-        if (tareas.length === 0) {
+        if (
+            !Array.isArray(tareas)
+        ) {
+
+            contenedorTareas.innerHTML = `
+                <p class="mensaje-carga">
+                    Inicie sesión para consultar tareas.
+                </p>
+            `;
+
+            return;
+
+        }
+
+        if (
+            tareas.length === 0
+        ) {
 
             contenedorTareas.innerHTML = `
                 <p class="mensaje-carga">
@@ -223,7 +282,9 @@ async function cargarTareas() {
 
     } catch (error) {
 
-        console.error(error);
+        console.error(
+            error
+        );
 
     }
 
@@ -234,6 +295,7 @@ async function cargarTareas() {
  * CREAR TAREA
  * ----------------------------------------------------------
  */
+
 formulario.addEventListener(
     "submit",
     async (event) => {
@@ -242,13 +304,17 @@ formulario.addEventListener(
 
         const titulo =
             document
-                .getElementById("titulo")
+                .getElementById(
+                    "titulo"
+                )
                 .value
                 .trim();
 
         const descripcion =
             document
-                .getElementById("descripcion")
+                .getElementById(
+                    "descripcion"
+                )
                 .value
                 .trim();
 
@@ -265,41 +331,36 @@ formulario.addEventListener(
 
         }
 
-        const nuevaTarea = {
-
-            titulo,
-            descripcion
-
-        };
-
         try {
 
-            const respuesta =
-                await fetch(
-                    "/api/tareas",
-                    {
-                        method: "POST",
+            await fetch(
+                "/api/tareas",
+                {
 
-                        headers: {
-                            "Content-Type":
-                                "application/json"
-                        },
+                    method: "POST",
 
-                        body: JSON.stringify(
-                            nuevaTarea
-                        )
-                    }
-                );
+                    headers: {
 
-            await respuesta.json();
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body: JSON.stringify({
+
+                        titulo,
+                        descripcion
+
+                    })
+
+                }
+            );
 
             formulario.reset();
 
             cargarTareas();
 
         } catch (error) {
-
-            console.error(error);
 
             alert(
                 "Error al crear la tarea."
@@ -312,7 +373,56 @@ formulario.addEventListener(
 
 /**
  * ----------------------------------------------------------
+ * FILTRO DE TAREAS
+ * ----------------------------------------------------------
+ */
+
+if (buscador) {
+
+    buscador.addEventListener(
+        "keyup",
+        () => {
+
+            const texto =
+                buscador.value.toLowerCase();
+
+            const tarjetas =
+                document.querySelectorAll(
+                    ".tarjeta-tarea"
+                );
+
+            tarjetas.forEach(
+                (tarjeta) => {
+
+                    const titulo =
+                        tarjeta
+                            .querySelector(
+                                "h3"
+                            )
+                            .textContent
+                            .toLowerCase();
+
+                    tarjeta.style.display =
+                        titulo.includes(
+                            texto
+                        )
+                            ? "block"
+                            : "none";
+
+                }
+            );
+
+        }
+    );
+
+}
+
+/**
+ * ----------------------------------------------------------
  * CARGA INICIAL
  * ----------------------------------------------------------
  */
+
 cargarTareas();
+
+cargarClima();
