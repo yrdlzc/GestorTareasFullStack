@@ -40,6 +40,24 @@
 
         </header>
 
+        <!-- API EXTERNA -->
+
+        <section class="panel-bienvenida">
+
+            <h2>
+                Clima Actual en Cancún
+            </h2>
+
+            <div id="clima">
+
+                Cargando información meteorológica...
+
+            </div>
+
+        </section>
+
+        <!-- BIENVENIDA -->
+
         <section class="panel-bienvenida">
 
             <h2>
@@ -48,11 +66,13 @@
 
             <p>
                 Aplicación para la gestión de tareas
-                mediante operaciones CRUD y conexión
-                con MongoDB.
+                mediante operaciones CRUD, JWT,
+                MongoDB Atlas y consumo de API externa.
             </p>
 
         </section>
+
+        <!-- NUEVA TAREA -->
 
         <section class="formulario-tareas">
 
@@ -102,16 +122,27 @@
 
         </section>
 
+        <!-- LISTADO -->
+
         <section class="lista-tareas">
 
             <h2>
                 Lista de Tareas
             </h2>
 
+            <input
+                type="text"
+                id="buscador"
+                placeholder="Buscar tarea por título">
+
+            <br><br>
+
             <div id="contenedor-tareas">
 
                 <p class="mensaje-carga">
+
                     No existen tareas registradas.
+
                 </p>
 
             </div>

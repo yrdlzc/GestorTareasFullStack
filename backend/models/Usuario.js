@@ -32,6 +32,19 @@ const usuarioSchema = new mongoose.Schema({
 
         required: true
 
+    },
+
+    rol: {
+
+        type: String,
+
+        enum: [
+            "admin",
+            "usuario"
+        ],
+
+        default: "usuario"
+
     }
 
 });

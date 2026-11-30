@@ -15,6 +15,7 @@ const jwt = require("jsonwebtoken");
  * REGISTRO DE USUARIO
  * ----------------------------------------------------------
  */
+
 const registrarUsuario = async (req, res) => {
 
     try {
@@ -22,7 +23,8 @@ const registrarUsuario = async (req, res) => {
         const {
             nombre,
             correo,
-            password
+            password,
+            rol
         } = req.body;
 
         const existeUsuario =
@@ -54,9 +56,14 @@ const registrarUsuario = async (req, res) => {
             new Usuario({
 
                 nombre,
+
                 correo,
+
                 password:
-                    passwordHash
+                    passwordHash,
+
+                rol:
+                    rol || "usuario"
 
             });
 
@@ -87,6 +94,7 @@ const registrarUsuario = async (req, res) => {
  * LOGIN
  * ----------------------------------------------------------
  */
+
 const loginUsuario = async (req, res) => {
 
     try {
@@ -132,12 +140,24 @@ const loginUsuario = async (req, res) => {
         const token =
             jwt.sign(
                 {
-                    id: usuario._id
+
+                    id:
+                        usuario._id,
+
+                    rol:
+                        usuario.rol,
+
+                    correo:
+                        usuario.correo
+
                 },
+
                 process.env.JWT_SECRET,
+
                 {
                     expiresIn: "1d"
                 }
+
             );
 
         res.json({
@@ -145,7 +165,20 @@ const loginUsuario = async (req, res) => {
             mensaje:
                 "Inicio de sesión correcto.",
 
-            token
+            token,
+
+            usuario: {
+
+                nombre:
+                    usuario.nombre,
+
+                correo:
+                    usuario.correo,
+
+                rol:
+                    usuario.rol
+
+            }
 
         });
 
@@ -167,9 +200,11 @@ const loginUsuario = async (req, res) => {
  * EXPORTACIÓN
  * ----------------------------------------------------------
  */
+
 module.exports = {
 
     registrarUsuario,
+
     loginUsuario
 
 };

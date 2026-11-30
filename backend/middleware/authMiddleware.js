@@ -1,10 +1,16 @@
 /**
  * ==========================================================
- * MIDDLEWARE JWT
+ * MIDDLEWARE JWT Y AUTORIZACIÓN
  * ==========================================================
  */
 
 const jwt = require("jsonwebtoken");
+
+/**
+ * ----------------------------------------------------------
+ * VERIFICAR TOKEN
+ * ----------------------------------------------------------
+ */
 
 const verificarToken = (
     req,
@@ -58,5 +64,40 @@ const verificarToken = (
 
 };
 
-module.exports =
-    verificarToken;
+/**
+ * ----------------------------------------------------------
+ * SOLO ADMINISTRADOR
+ * ----------------------------------------------------------
+ */
+
+const verificarAdmin = (
+    req,
+    res,
+    next
+) => {
+
+    if (
+        req.usuario.rol !==
+        "admin"
+    ) {
+
+        return res.status(403).json({
+
+            mensaje:
+                "Acceso restringido únicamente a administradores."
+
+        });
+
+    }
+
+    next();
+
+};
+
+module.exports = {
+
+    verificarToken,
+
+    verificarAdmin
+
+};
